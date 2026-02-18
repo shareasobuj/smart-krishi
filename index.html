@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Krishi Helper</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+body{
+font-family: Arial;
+margin:0;
+background:#f4fff0;
+}
+header{
+background:green;
+color:white;
+padding:15px;
+text-align:center;
+font-size:22px;
+}
+.container{
+padding:15px;
+}
+.card{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:10px;
+box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+input,button{
+padding:8px;
+margin:5px 0;
+width:100%;
+}
+button{
+background:green;
+color:white;
+border:none;
+cursor:pointer;
+}
+canvas{
+background:white;
+}
+.notification{
+background:orange;
+color:white;
+padding:10px;
+display:none;
+border-radius:8px;
+margin-bottom:10px;
+}
+</style>
+</head>
+<body>
+
+<header>🌾 Smart Krishi Helper</header>
+
+<div class="container">
+
+<!-- Farmer Profile -->
+<div class="card">
+<h3>👨‍🌾 কৃষক প্রোফাইল</h3>
+<input type="text" id="name" placeholder="নাম লিখুন">
+<input type="text" id="village" placeholder="গ্রাম লিখুন">
+<button onclick="saveProfile()">প্রোফাইল সেভ করুন</button>
+<p id="profileShow"></p>
+</div>
+
+<!-- CSV Upload -->
+<div class="card">
+<h3>📊 বাজার দর CSV আপলোড</h3>
+<input type="file" id="csvFile" accept=".csv">
+<button onclick="loadCSV()">লোড করুন</button>
+<p id="csvData"></p>
+</div>
+
+<!-- Profit Loss -->
+<div class="card">
+<h3>📈 লাভ-ক্ষতি হিসাব</h3>
+<input type="number" id="cost" placeholder="মোট খরচ">
+<input type="number" id="sell" placeholder="মোট বিক্রি">
+<button onclick="calculate()">হিসাব করুন</button>
+<h4 id="result"></h4>
+<canvas id="chart"></canvas>
+</div>
+
+<!-- Notification -->
+<div class="card">
+<h3>🔔 নোটিফিকেশন</h3>
+<button onclick="showNotification()">আজকের সতর্ক বার্তা দেখুন</button>
+<div class="notification" id="notifyBox">
+⚠️ আজ ভারী বৃষ্টির সম্ভাবনা। ফসল সুরক্ষিত রাখুন।
+</div>
+</div>
+
+</div>
+
+<script>
+
+// Profile Save
+function saveProfile(){
+let name=document.getElementById("name").value;
+let village=document.getElementById("village").value;
+localStorage.setItem("farmerName",name);
+localStorage.setItem("farmerVillage",village);
+document.getElementById("profileShow").innerHTML=
+"নাম: "+name+"<br>গ্রাম: "+village;
+}
+
+// Load Profile
+window.onload=function(){
+if(localStorage.getItem("farmerName")){
+document.getElementById("profileShow").innerHTML=
+"নাম: "+localStorage.getItem("farmerName")+
+"<br>গ্রাম: "+localStorage.getItem("farmerVillage");
+}
+}
+
+// CSV Load
+function loadCSV(){
+let file=document.getElementById("csvFile").files[0];
+let reader=new FileReader();
+reader.onload=function(e){
+document.getElementById("csvData").innerText=e.target.result;
+}
+reader.readAsText(file);
+}
+
+// Profit Loss
+let chart;
+function calculate(){
+let cost=parseFloat(document.getElementById("cost").value);
+let sell=parseFloat(document.getElementById("sell").value);
+let profit=sell-cost;
+
+if(profit>0){
+document.getElementById("result").innerHTML="লাভ: "+profit+" টাকা";
+}else{
+document.getElementById("result").innerHTML="ক্ষতি: "+profit+" টাকা";
+}
+
+let ctx=document.getElementById('chart').getContext('2d');
+
+if(chart) chart.destroy();
+
+chart=new Chart(ctx,{
+type:'bar',
+data:{
+labels:['খরচ','বিক্রি'],
+datasets:[{
+label:'টাকা',
+data:[cost,sell]
+}]
+}
+});
+}
+
+// Notification
+function showNotification(){
+document.getElementById("notifyBox").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
